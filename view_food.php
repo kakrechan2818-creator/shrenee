@@ -1,0 +1,9 @@
+﻿<?php
+include "header.php";
+require_once dirname(__DIR__)."/food_menu.php"; ensureFoodMenuTable($conn);
+$cats=['gujarati'=>'Gujarati','punjabi'=>'Punjabi','chinese'=>'Chinese','south'=>'South Indian','starters'=>'Starters','dessert'=>'Dessert & Drinks'];
+$id=(int)($_GET['id']??0); $q=$conn->prepare("SELECT * FROM food_menu_items WHERE id=?"); $q->bind_param('i',$id); $q->execute(); $item=$q->get_result()->fetch_assoc(); $q->close(); if(!$item) http_response_code(404);
+?>
+<style>
+.food-wrap{max-width:1000px;margin:30px auto;padding:24px}.food-card{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:24px;background:var(--bg-card);border:1px solid var(--border-gold);border-radius:10px}.food-card img{width:100%;max-height:420px;object-fit:cover;border-radius:8px}.food-card h1{color:var(--gold-primary);margin:12px 0}.food-card a{display:inline-block;margin:18px 10px 0 0;padding:9px 14px;border:1px solid var(--gold-primary);border-radius:5px;color:var(--gold-primary);text-decoration:none}@media(max-width:650px){.food-card{grid-template-columns:1fr}}
+</style><main class="food-wrap"><?php if($item): ?><article class="food-card"><img src="../<?=htmlspecialchars($item['image'],ENT_QUOTES,'UTF-8')?>" alt="<?=htmlspecialchars($item['name'],ENT_QUOTES,'UTF-8')?>"><div><small><?=htmlspecialchars($cats[$item['category']]??$item['category'],ENT_QUOTES,'UTF-8')?> · #<?=$id?></small><h1><?=htmlspecialchars($item['name'],ENT_QUOTES,'UTF-8')?></h1><strong>₹<?=number_format((float)$item['price'],2)?></strong><h2 style="margin-top:20px">Description</h2><p><?=nl2br(htmlspecialchars($item['description'],ENT_QUOTES,'UTF-8'))?></p><a href="edit_food.php?id=<?=$id?>">Edit Food</a><a href="food.php">Back</a></div></article><?php else: ?><h1>Food item not found</h1><a href="food.php">Back</a><?php endif; ?></main><?php include "footer.php"; ?>
